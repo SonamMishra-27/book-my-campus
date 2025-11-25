@@ -1,5 +1,3 @@
-# app.py - Fixed Flask backend for college booking (Flask + SQLite)
-# All routes now have /api prefix and match frontend expectations
 
 from flask import Flask, request, jsonify
 from flask_cors import CORS
@@ -127,7 +125,7 @@ def init_db():
             start_time TEXT,
             end_time TEXT,
             purpose TEXT,
-            status TEXT CHECK(status IN ('pending','approved','rejected','cancelled')) DEFAULT 'pending',
+            status TEXT CHECK(status IN ('pending','approved','rejected','cancelled','conducted')) DEFAULT 'pending',
             created_at TEXT DEFAULT (datetime('now')),
             FOREIGN KEY(user_id) REFERENCES users(id),
             FOREIGN KEY(resource_id) REFERENCES resources(id)
@@ -489,26 +487,29 @@ def get_calendar_events():
     conn = db_conn()
     cur = conn.cursor()
     
+    # Get today's date for status determination
+    today = datetime.now().date()
+    
     if resource_id:
-        # Get events for specific resource
+        # Get events for specific resource - show all events (pending, conducted, approved)
         cur.execute("""
             SELECT b.id, b.title, r.name, b.date, b.start_time, b.end_time, 
                    b.purpose, b.status, u.name, b.user_id
             FROM bookings b
             JOIN resources r ON r.id = b.resource_id
             LEFT JOIN users u ON u.id = b.user_id
-            WHERE b.resource_id = ? AND b.status IN ('approved', 'pending')
+            WHERE b.resource_id = ? AND b.status IN ('pending', 'conducted', 'approved')
             ORDER BY b.date, b.start_time
         """, (resource_id,))
     else:
-        # Get all events
+        # Get all events - show all events (pending, conducted, approved)
         cur.execute("""
             SELECT b.id, b.title, r.name, b.date, b.start_time, b.end_time, 
                    b.purpose, b.status, u.name, b.user_id
             FROM bookings b
             JOIN resources r ON r.id = b.resource_id
             LEFT JOIN users u ON u.id = b.user_id
-            WHERE b.status IN ('approved', 'pending')
+            WHERE b.status IN ('pending', 'conducted', 'approved')
             ORDER BY b.date, b.start_time
         """)
     
@@ -522,6 +523,13 @@ def get_calendar_events():
         start_datetime = f"{date}T{start_time}:00"
         end_datetime = f"{date}T{end_time}:00"
         
+        # Determine display status based on date
+        booking_date = datetime.strptime(date, "%Y-%m-%d").date()
+        if booking_date < today:
+            display_status = 'conducted'
+        else:
+            display_status = 'pending'
+        
         events.append({
             "id": booking_id,
             "title": title,
@@ -529,7 +537,7 @@ def get_calendar_events():
             "start": start_datetime,
             "end": end_datetime,
             "purpose": purpose,
-            "status": status,
+            "status": display_status,  # Use computed status based on date
             "type": "booking",
             "requester": requester_name or "Unknown",
             "requesterId": requester_id or 0

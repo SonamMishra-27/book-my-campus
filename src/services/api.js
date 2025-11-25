@@ -1,5 +1,5 @@
 // API Service for BookMyCampus
-const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000/api';
+const API_BASE_URL = process.env.REACT_APP_API_URL || 'https://ecom-backend-t8wn.onrender.com';
 
 class ApiService {
   constructor() {
