@@ -1,10 +1,11 @@
-##📘 BookMyCampus – A College Event & Resource Booking Portal
+📘 BookMyCampus – A College Event & Resource Booking Portal
 
 BookMyCampus is a full-stack web platform designed to digitalize and streamline the reservation of institutional facilities such as seminar halls, auditoriums, laboratories, and other campus resources.
 This project replaces the manual booking process with an automated, transparent, and user-friendly digital system.
 
-##Live Demo
+Live Demo
 🔗 https://incredible-bienenstitch-7f655f.netlify.app/
+
 🎯 Problem Statement
 
 Traditional campus resource booking is slow, confusing, and prone to scheduling conflicts. Manual registers make it difficult to track availability, leading to:
